@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Movie Mondays</title>
+<meta name="theme-color" content="#e64a3f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Movie Mondays">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+html,body{margin:0;height:100%;background:#f4f4f2;color:#16171c;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){html,body{background:#121318;color:#eceae4}}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
+.gate{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+.gate form{width:100%;max-width:340px;display:flex;flex-direction:column;gap:14px;text-align:center}
+.gate img{width:88px;height:88px;border-radius:20px;margin:0 auto}
+.gate h1{margin:0;font-size:24px}
+.gate p{margin:0;opacity:.75}
+.gate input{font:inherit;font-size:18px;padding:12px 14px;border-radius:10px;border:1px solid #c9c9c2;text-align:center;letter-spacing:1px}
+.gate button{font:inherit;font-weight:600;min-height:48px;border:0;border-radius:10px;background:#e64a3f;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="gate" id="gate" hidden>
+  <form id="f">
+    <img src="icon-180.png" alt="">
+    <h1>Movie Mondays</h1>
+    <p>Enter the access code once. This device remembers it.</p>
+    <label for="code" style="position:absolute;left:-9999px">Access code</label>
+    <input id="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Access code" required>
+    <button type="submit">Open</button>
+  </form>
+</div>
+<script>
+const APP = 'https://script.google.com/macros/s/AKfycbzqlvyDwH74Axknpj87CDPKqo5m1StxLmlEt-S8KB_qis704W1sRqFtLs0WTR487OiO_w/exec';
+const KEY = 'mm.code';
+let code = '';
+try {
+  if (location.hash === '#reset') { localStorage.removeItem(KEY); history.replaceState(null, '', location.pathname); }
+  code = localStorage.getItem(KEY) || '';
+} catch (e) {}
+function open(c) {
+  document.getElementById('gate').hidden = true;
+  const f = document.createElement('iframe');
+  f.title = 'Movie Mondays';
+  f.allow = 'clipboard-read; clipboard-write';
+  f.src = APP + '?k=' + encodeURIComponent(c);
+  document.body.appendChild(f);
+}
+if (code) open(code);
+else document.getElementById('gate').hidden = false;
+document.getElementById('f').addEventListener('submit', e => {
+  e.preventDefault();
+  const c = document.getElementById('code').value.trim().toLowerCase();
+  if (!c) return;
+  try { localStorage.setItem(KEY, c); } catch (x) {}
+  open(c);
+});
+</script>
+</body>
+</html>
